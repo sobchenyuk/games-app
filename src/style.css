@@ -717,16 +717,18 @@ html, body {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: transparent;
-  border: 3px solid rgba(255, 255, 255, 0.8);
+  background: #8e44ff;
+  border: none;
   color: #fff;
-  box-shadow: none;
+  box-shadow: 0 5px 0 #6a2bc4;
+  transition: transform 0.07s ease, box-shadow 0.07s ease;
 }
 
 .bounce-move-btn:active,
 .bounce-jump-btn:active {
-  background: rgba(255, 255, 255, 0.22);
-  transform: translateY(2px);
+  background: #7a36e0;
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #6a2bc4;
 }
 
 .bounce-jump-btn {
