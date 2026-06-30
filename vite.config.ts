@@ -10,6 +10,7 @@ export default defineConfig({
   preview: {
     host: true,
     port: 4173,
+    allowedHosts: ['games.coscloud.uk']
   },
   plugins: [
     VitePWA({
