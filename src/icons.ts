@@ -17,6 +17,9 @@ import {
   ChevronsDown,
   RotateCw,
   RotateCcw,
+  Building2,
+  Star,
+  Trophy,
 } from 'lucide';
 
 const USED_ICONS = {
@@ -37,6 +40,9 @@ const USED_ICONS = {
   ChevronsDown,
   RotateCw,
   RotateCcw,
+  Building2,
+  Star,
+  Trophy,
 };
 
 export function refreshIcons() {

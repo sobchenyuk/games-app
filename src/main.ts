@@ -3,6 +3,7 @@ import { renderHome } from './home';
 import { mountTetris } from './games/tetris';
 import { mountSokoban } from './games/sokoban';
 import { mountBounce } from './games/bounce';
+import { mountBloxx } from './games/bloxx';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
@@ -21,6 +22,7 @@ function showHome() {
     if (gameId === 'tetris') showTetris();
     else if (gameId === 'sokoban') showSokoban();
     else if (gameId === 'bounce') showBounce();
+    else if (gameId === 'bloxx') showBloxx();
   });
 }
 
@@ -37,6 +39,11 @@ function showSokoban() {
 function showBounce() {
   leave();
   current = mountBounce(app, () => showHome());
+}
+
+function showBloxx() {
+  leave();
+  current = mountBloxx(app, () => showHome());
 }
 
 showHome();

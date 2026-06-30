@@ -619,6 +619,56 @@ html, body {
   touch-action: none;
 }
 
+/* ---------- Bloxx (vertical tower-builder layout) ---------- */
+
+.bloxx-screen {
+  height: 100%;
+}
+
+.bloxx-topbar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 4px;
+}
+
+.bloxx-layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.bloxx-lcd {
+  flex: 1;
+  min-width: 0;
+}
+
+#bloxx-canvas {
+  background: transparent;
+  border-radius: 2px;
+  touch-action: none;
+}
+
+.bloxx-drop-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: transparent;
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  padding: 14px 36px;
+  border-radius: 14px;
+  letter-spacing: 0.02em;
+}
+
+.bloxx-drop-btn:active {
+  background: rgba(255, 255, 255, 0.18);
+}
+
 /* overlay control pads, anchored to the bottom corners of the play area
    for comfortable two-thumb control: move (left/right) bottom-left, jump bottom-right */
 .bounce-pad {
