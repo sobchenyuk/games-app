@@ -671,9 +671,34 @@ html, body {
 
 /* overlay control pads, anchored to the bottom corners of the play area
    for comfortable two-thumb control: move (left/right) bottom-left, jump bottom-right */
-.bounce-pad {
+.bounce-layout {
+  position: relative;
+}
+
+.bounce-lcd {
+  flex: 0 0 70%;
+  width: 70%;
+  height: 100%;
+  margin-left: calc(15% + 25px);
+  margin-right: auto;
+  padding: 4px;
+}
+
+.bounce-controls {
   position: absolute;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 6px calc(18px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.bounce-controls .bounce-pad {
+  pointer-events: auto;
+}
+
+.bounce-pad {
   display: flex;
   gap: 10px;
   z-index: 4;

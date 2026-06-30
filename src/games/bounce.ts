@@ -760,7 +760,7 @@ export function mountBounce(root: HTMLElement, onBack: () => void) {
         </button>
       </div>
 
-      <div class="sokoban-layout">
+      <div class="sokoban-layout bounce-layout">
         <div class="lcd-screen sokoban-screen bounce-lcd">
           <div class="lcd-main">
             <canvas id="bounce-canvas"></canvas>
@@ -773,13 +773,15 @@ export function mountBounce(root: HTMLElement, onBack: () => void) {
               <button class="menu-btn" id="menu-continue">Продовжити</button>
               <button class="menu-btn ghost" id="menu-restart">Почати заново</button>
             </div>
-            <div class="bounce-pad bounce-pad-move">
-              <button class="dpad-btn bounce-move-btn" id="btn-left"><i data-lucide="chevron-left"></i></button>
-              <button class="dpad-btn bounce-move-btn" id="btn-right"><i data-lucide="chevron-right"></i></button>
-            </div>
-            <div class="bounce-pad bounce-pad-jump">
-              <button class="dpad-btn bounce-jump-btn" id="btn-jump"><i data-lucide="chevron-up"></i></button>
-            </div>
+          </div>
+        </div>
+        <div class="bounce-controls">
+          <div class="bounce-pad bounce-pad-move">
+            <button class="dpad-btn bounce-move-btn" id="btn-left"><i data-lucide="chevron-left"></i></button>
+            <button class="dpad-btn bounce-move-btn" id="btn-right"><i data-lucide="chevron-right"></i></button>
+          </div>
+          <div class="bounce-pad bounce-pad-jump">
+            <button class="dpad-btn bounce-jump-btn" id="btn-jump"><i data-lucide="chevron-up"></i></button>
           </div>
         </div>
       </div>
