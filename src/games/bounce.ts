@@ -1,5 +1,6 @@
 import { recordAttempt, recordScore, getStat } from '../profile';
 import { refreshIcons } from '../icons';
+import { sfx } from '../sound';
 
 const PROGRESS_KEY = 'road-arcade:bounce-level';
 const LIVES_KEY = 'road-arcade:bounce-lives';
@@ -336,6 +337,7 @@ export class BounceGame {
     if (this.lives <= 0) {
       this.running = false;
       cancelAnimationFrame(this.rafId);
+      sfx.gameOver();
       this.onGameOver();
       return;
     }
@@ -426,8 +428,10 @@ export class BounceGame {
             // springboard launch (the way up to higher tiers)
             this.vel.y = -SPRING_VELOCITY;
             launched = true;
+            sfx.spring();
           } else {
             // rest on the floor and roll (no auto-bounce)
+            if (this.vel.y > 1) sfx.bounce();
             if (this.vel.y > 0) this.vel.y = 0;
             this.grounded = true;
           }
@@ -449,6 +453,7 @@ export class BounceGame {
       this.vel.y = -JUMP_VELOCITY;
       this.grounded = false;
       this.jumpQueued = false;
+      sfx.jump();
     }
 
     // rolling spin for the ball highlight
@@ -461,6 +466,7 @@ export class BounceGame {
       if (dx * dx + dy * dy < (r + 0.28) ** 2) {
         this.collectedKeys.add(i);
         this.keysHeld += 1;
+        sfx.key();
         this.emit();
       }
     });
@@ -471,6 +477,7 @@ export class BounceGame {
       const dy = this.pos.y - ring.y;
       if (dx * dx + dy * dy < ring.r * ring.r) {
         this.collectedRings.add(i);
+        sfx.ring();
         this.emit();
       }
     });
@@ -479,6 +486,7 @@ export class BounceGame {
       const dx = this.pos.x - (sp.c + 0.5);
       const dy = this.pos.y - (sp.row + 0.5 + this.spikeOffset(sp));
       if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.55) {
+        sfx.hurt();
         this.loseLife();
         return;
       }
@@ -491,6 +499,7 @@ export class BounceGame {
       if (dx * dx + dy * dy < reach * reach) {
         this.running = false;
         cancelAnimationFrame(this.rafId);
+        sfx.exit();
         const isLast = this.levelIndex === LEVEL_COUNT - 1;
         recordScore('bounce', this.levelIndex + 1);
         this.onWin(this.levelIndex + 1, isLast);
@@ -764,14 +773,13 @@ export function mountBounce(root: HTMLElement, onBack: () => void) {
               <button class="menu-btn" id="menu-continue">Продовжити</button>
               <button class="menu-btn ghost" id="menu-restart">Почати заново</button>
             </div>
-          </div>
-        </div>
-
-        <div class="sokoban-side bounce-side">
-          <div class="bounce-pad">
-            <button class="dpad-btn bounce-jump" id="btn-jump"><i data-lucide="chevron-up"></i></button>
-            <button class="dpad-btn bounce-left" id="btn-left"><i data-lucide="chevron-left"></i></button>
-            <button class="dpad-btn bounce-right" id="btn-right"><i data-lucide="chevron-right"></i></button>
+            <div class="bounce-pad bounce-pad-move">
+              <button class="dpad-btn bounce-move-btn" id="btn-left"><i data-lucide="chevron-left"></i></button>
+              <button class="dpad-btn bounce-move-btn" id="btn-right"><i data-lucide="chevron-right"></i></button>
+            </div>
+            <div class="bounce-pad bounce-pad-jump">
+              <button class="dpad-btn bounce-jump-btn" id="btn-jump"><i data-lucide="chevron-up"></i></button>
+            </div>
           </div>
         </div>
       </div>

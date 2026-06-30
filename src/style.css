@@ -382,6 +382,30 @@ html, body {
   box-shadow: 0 2px 0 #6a2bc4;
 }
 
+.rotate-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.pause-btn {
+  width: 72px;
+  height: 72px;
+  font-size: 10px;
+  background: #2f3b46;
+  box-shadow: 0 4px 0 #1c242c;
+}
+
+.pause-btn i {
+  width: 20px;
+  height: 20px;
+}
+
+.pause-btn:active {
+  box-shadow: 0 2px 0 #1c242c;
+}
+
 /* ---------- Sokoban (horizontal layout) ---------- */
 
 .sokoban-layout {
@@ -595,34 +619,54 @@ html, body {
   touch-action: none;
 }
 
+/* overlay control pads, anchored to the bottom corners of the play area
+   for comfortable two-thumb control: move (left/right) bottom-left, jump bottom-right */
 .bounce-pad {
-  display: grid;
-  grid-template-columns: repeat(2, 58px);
-  grid-template-rows: repeat(2, 58px);
-  gap: 6px;
+  position: absolute;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 10px;
+  z-index: 4;
 }
 
-.bounce-jump {
-  grid-column: 1 / span 2;
-  grid-row: 1;
-  border-radius: 14px;
+.bounce-pad-move {
+  left: 6px;
 }
 
-.bounce-left {
-  grid-column: 1;
-  grid-row: 2;
-  border-radius: 14px;
+.bounce-pad-jump {
+  right: 6px;
 }
 
-.bounce-right {
-  grid-column: 2;
-  grid-row: 2;
-  border-radius: 14px;
+.bounce-move-btn,
+.bounce-jump-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: transparent;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  color: #fff;
+  box-shadow: none;
+}
+
+.bounce-move-btn:active,
+.bounce-jump-btn:active {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(2px);
+}
+
+.bounce-jump-btn {
+  width: 76px;
+  height: 76px;
 }
 
 .bounce-pad .dpad-btn i {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
+}
+
+.bounce-jump-btn i {
+  width: 34px;
+  height: 34px;
 }
 
 .dpad-sm {

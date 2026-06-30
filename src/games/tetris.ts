@@ -1,5 +1,6 @@
 import { recordAttempt, recordScore, getStat } from '../profile';
 import { refreshIcons } from '../icons';
+import { sfx } from '../sound';
 
 const COLS = 10;
 const ROWS = 20;
@@ -81,6 +82,7 @@ export class TetrisGame {
   private dropTimer = 0;
   private lastTime = 0;
   private running = false;
+  private paused = false;
   private ctx: CanvasRenderingContext2D;
   private canvas: HTMLCanvasElement;
   private nextCtx: CanvasRenderingContext2D;
@@ -125,6 +127,7 @@ export class TetrisGame {
     this.lines = 0;
     this.dropInterval = 800;
     this.running = true;
+    this.paused = false;
     this.lastTime = performance.now();
     this.onScoreChange(this.score, this.lines);
     this.loop(this.lastTime);
@@ -132,11 +135,29 @@ export class TetrisGame {
 
   stop() {
     this.running = false;
+    this.paused = false;
     cancelAnimationFrame(this.rafId);
+  }
+
+  get isPaused() {
+    return this.paused;
+  }
+
+  togglePause() {
+    if (!this.running) return;
+    this.paused = !this.paused;
+    if (!this.paused) this.lastTime = performance.now();
+    sfx.uiClick();
+    this.draw();
   }
 
   private loop = (time: number) => {
     if (!this.running) return;
+    if (this.paused) {
+      this.lastTime = time;
+      this.rafId = requestAnimationFrame(this.loop);
+      return;
+    }
     const delta = time - this.lastTime;
     this.lastTime = time;
     this.dropTimer += delta;
@@ -164,7 +185,8 @@ export class TetrisGame {
       }
       this.board[y][x] = 1;
     }
-    this.clearLines();
+    sfx.lock();
+    this.cascadeSettle();
     this.current = this.next;
     this.next = randomPiece();
     if (this.collides(this.current)) {
@@ -172,7 +194,38 @@ export class TetrisGame {
     }
   }
 
-  private clearLines() {
+  // after a piece locks, any overhanging cells (e.g. the dangling end of a J/L/T/S/Z
+  // piece resting on uneven terrain) fall independently to fill gaps below them,
+  // instead of staying stuck mid-air as a rigid block shape. Line clears can then
+  // expose further gaps, so gravity and clearing alternate until the board is stable.
+  private cascadeSettle() {
+    let totalCleared = 0;
+    while (true) {
+      this.applyGravity();
+      const cleared = this.clearLinesOnce();
+      if (cleared === 0) break;
+      sfx.lineClear(cleared);
+      const points = [0, 100, 300, 500, 800][cleared] ?? 800;
+      this.score += points;
+      this.lines += cleared;
+      this.dropInterval = Math.max(150, 800 - this.lines * 15);
+      totalCleared += cleared;
+    }
+    if (totalCleared > 0) this.onScoreChange(this.score, this.lines);
+  }
+
+  // drop every filled cell in each column down to rest on whatever is below it,
+  // collapsing gaps left under overhangs.
+  private applyGravity() {
+    for (let x = 0; x < COLS; x++) {
+      const filledCount = this.board.reduce((n, row) => n + (row[x] ? 1 : 0), 0);
+      for (let y = 0; y < ROWS; y++) {
+        this.board[y][x] = y >= ROWS - filledCount ? 1 : 0;
+      }
+    }
+  }
+
+  private clearLinesOnce(): number {
     let cleared = 0;
     for (let y = ROWS - 1; y >= 0; y--) {
       if (this.board[y].every((c) => c !== 0)) {
@@ -182,57 +235,65 @@ export class TetrisGame {
         y++;
       }
     }
-    if (cleared > 0) {
-      const points = [0, 100, 300, 500, 800][cleared] ?? 800;
-      this.score += points;
-      this.lines += cleared;
-      this.dropInterval = Math.max(150, 800 - this.lines * 15);
-      this.onScoreChange(this.score, this.lines);
-    }
+    return cleared;
   }
 
   private endGame() {
     this.running = false;
     cancelAnimationFrame(this.rafId);
+    sfx.gameOver();
     recordScore('tetris', this.score);
     this.onGameOver(this.score);
   }
 
   moveLeft() {
-    if (!this.running) return;
+    if (!this.running || this.paused) return;
     const p = { ...this.current, x: this.current.x - 1 };
-    if (!this.collides(p)) this.current = p;
+    if (!this.collides(p)) {
+      this.current = p;
+      sfx.move();
+    }
     this.draw();
   }
 
   moveRight() {
-    if (!this.running) return;
+    if (!this.running || this.paused) return;
     const p = { ...this.current, x: this.current.x + 1 };
-    if (!this.collides(p)) this.current = p;
+    if (!this.collides(p)) {
+      this.current = p;
+      sfx.move();
+    }
     this.draw();
   }
 
   rotate() {
-    if (!this.running) return;
+    if (!this.running || this.paused) return;
     const p = { ...this.current, rotation: (this.current.rotation + 1) % 4 };
     if (!this.collides(p)) {
       this.current = p;
+      sfx.rotate();
     } else {
       const kicked = { ...p, x: p.x - 1 };
-      if (!this.collides(kicked)) this.current = kicked;
-      else {
+      if (!this.collides(kicked)) {
+        this.current = kicked;
+        sfx.rotate();
+      } else {
         const kicked2 = { ...p, x: p.x + 1 };
-        if (!this.collides(kicked2)) this.current = kicked2;
+        if (!this.collides(kicked2)) {
+          this.current = kicked2;
+          sfx.rotate();
+        }
       }
     }
     this.draw();
   }
 
   softDrop() {
-    if (!this.running) return;
+    if (!this.running || this.paused) return;
     const p = { ...this.current, y: this.current.y + 1 };
     if (!this.collides(p)) {
       this.current = p;
+      sfx.softDrop();
     } else {
       this.lockPiece();
     }
@@ -240,12 +301,13 @@ export class TetrisGame {
   }
 
   hardDrop() {
-    if (!this.running) return;
+    if (!this.running || this.paused) return;
     let p = { ...this.current };
     while (!this.collides({ ...p, y: p.y + 1 })) {
       p = { ...p, y: p.y + 1 };
     }
     this.current = p;
+    sfx.hardDrop();
     this.lockPiece();
     this.draw();
   }
@@ -285,6 +347,16 @@ export class TetrisGame {
       ctx.moveTo(0, y * size);
       ctx.lineTo(COLS * size, y * size);
       ctx.stroke();
+    }
+
+    if (this.paused) {
+      ctx.fillStyle = 'rgba(47,59,38,0.55)';
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.fillStyle = '#fff';
+      ctx.font = `700 ${Math.round(size * 1.1)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ПАУЗА', this.canvas.width / 2, this.canvas.height / 2);
     }
 
     this.drawNext();
@@ -374,10 +446,16 @@ export function mountTetris(root: HTMLElement, onBack: () => void) {
             <button class="dpad-btn dpad-right" id="btn-right"><i data-lucide="chevron-right"></i></button>
             <button class="dpad-btn dpad-down" id="btn-down"><i data-lucide="chevron-down"></i></button>
           </div>
-          <button class="rotate-btn" id="btn-rotate">
-            <i data-lucide="rotate-cw"></i>
-            <span>ОБЕРТ</span>
-          </button>
+          <div class="rotate-col">
+            <button class="rotate-btn pause-btn" id="btn-pause">
+              <i data-lucide="pause"></i>
+              <span>ПАУЗА</span>
+            </button>
+            <button class="rotate-btn" id="btn-rotate">
+              <i data-lucide="rotate-cw"></i>
+              <span>ОБЕРТ</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -408,6 +486,9 @@ export function mountTetris(root: HTMLElement, onBack: () => void) {
     overlay.classList.add('hidden');
     recordAttempt('tetris');
     game.start();
+    const pauseBtn = root.querySelector('#btn-pause')!;
+    pauseBtn.innerHTML = '<i data-lucide="pause"></i><span>ПАУЗА</span>';
+    refreshIcons();
   }
 
   root.querySelector('#home-btn')!.addEventListener('click', () => {
@@ -431,6 +512,15 @@ export function mountTetris(root: HTMLElement, onBack: () => void) {
   bind('#btn-down', () => game.softDrop());
   bind('#btn-rotate', () => game.rotate());
   bind('#btn-drop', () => game.hardDrop());
+
+  const pauseBtn = root.querySelector('#btn-pause') as HTMLButtonElement;
+  bind('#btn-pause', () => {
+    game.togglePause();
+    pauseBtn.innerHTML = game.isPaused
+      ? '<i data-lucide="play"></i><span>ГРАТИ</span>'
+      : '<i data-lucide="pause"></i><span>ПАУЗА</span>';
+    refreshIcons();
+  });
 
   const onResize = () => game.resize();
   window.addEventListener('resize', onResize);

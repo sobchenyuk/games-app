@@ -1,6 +1,7 @@
 import { recordAttempt, recordScore, getStat } from '../profile';
 import { refreshIcons } from '../icons';
 import { SOKOBAN_LEVELS as LEVELS } from './sokoban-levels';
+import { sfx } from '../sound';
 
 const INK = '#2f3b26';
 const PROGRESS_KEY = 'road-arcade:sokoban-level';
@@ -112,15 +113,26 @@ export class SokobanGame {
     const ny = player.y + dy;
     const nKey = key(nx, ny);
 
-    if (walls.has(nKey)) return;
+    if (walls.has(nKey)) {
+      sfx.wallBump();
+      return;
+    }
 
     if (boxes.has(nKey)) {
       const bnx = nx + dx;
       const bny = ny + dy;
       const bnKey = key(bnx, bny);
-      if (walls.has(bnKey) || boxes.has(bnKey)) return;
+      if (walls.has(bnKey) || boxes.has(bnKey)) {
+        sfx.wallBump();
+        return;
+      }
       boxes.delete(nKey);
       boxes.add(bnKey);
+      if (this.state.targets.has(bnKey)) sfx.boxOnTarget();
+      else if (this.state.targets.has(nKey)) sfx.boxOffTarget();
+      else sfx.push();
+    } else {
+      sfx.step();
     }
 
     this.state.player = { x: nx, y: ny };
@@ -129,6 +141,7 @@ export class SokobanGame {
     this.draw();
 
     if (this.isWin()) {
+      sfx.levelWin();
       const isLast = this.levelIndex === LEVELS.length - 1;
       this.onLevelComplete(this.levelIndex + 1, isLast);
     }
