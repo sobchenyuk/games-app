@@ -4,6 +4,7 @@ import { mountTetris } from './games/tetris';
 import { mountSokoban } from './games/sokoban';
 import { mountBounce } from './games/bounce';
 import { mountBloxx } from './games/bloxx';
+import { mountMemory } from './games/memory';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
@@ -23,6 +24,7 @@ function showHome() {
     else if (gameId === 'sokoban') showSokoban();
     else if (gameId === 'bounce') showBounce();
     else if (gameId === 'bloxx') showBloxx();
+    else if (gameId === 'memory') showMemory();
   });
 }
 
@@ -44,6 +46,11 @@ function showBounce() {
 function showBloxx() {
   leave();
   current = mountBloxx(app, () => showHome());
+}
+
+function showMemory() {
+  leave();
+  current = mountMemory(app, () => showHome());
 }
 
 showHome();

@@ -20,6 +20,14 @@ import {
   Building2,
   Star,
   Trophy,
+  Zap,
+  Music,
+  Flame,
+  Sun,
+  Shield,
+  Gem,
+  Layers,
+  HelpCircle,
 } from 'lucide';
 
 const USED_ICONS = {
@@ -43,6 +51,14 @@ const USED_ICONS = {
   Building2,
   Star,
   Trophy,
+  Zap,
+  Music,
+  Flame,
+  Sun,
+  Shield,
+  Gem,
+  Layers,
+  HelpCircle,
 };
 
 export function refreshIcons() {
