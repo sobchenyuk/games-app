@@ -356,8 +356,8 @@ html, body {
 
 .rotate-btn {
   width: 96px;
-  height: 96px;
-  border-radius: 50%;
+  height: 150px;
+  border-radius: 24px;
   background: #8e44ff;
   color: white;
   border: none;
@@ -369,7 +369,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 8px;
 }
 
 .rotate-btn i {
@@ -382,27 +382,28 @@ html, body {
   box-shadow: 0 2px 0 #6a2bc4;
 }
 
-.rotate-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
 .pause-btn {
-  width: 72px;
-  height: 72px;
-  font-size: 10px;
+  align-self: flex-start;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
   background: #2f3b46;
+  color: white;
+  border: none;
   box-shadow: 0 4px 0 #1c242c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .pause-btn i {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 
 .pause-btn:active {
+  transform: translateY(2px);
   box-shadow: 0 2px 0 #1c242c;
 }
 

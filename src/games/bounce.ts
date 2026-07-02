@@ -125,21 +125,35 @@ function buildLevel(n: number): LevelData {
     }
   };
 
-  // connect each adjacent pair of floors with a DOWN hole and an UP spring
+  // connect each adjacent pair of floors with a DOWN hole and an UP spring.
+  // The spring placed in one iteration sits on `lower`, which becomes the next
+  // iteration's `upper` floor. So each iteration must keep its holes clear of the
+  // spring column already sitting on that floor — otherwise the hole either strands
+  // the spring in mid-air (no support tile) or seals the passage the ball below
+  // launches up through. `springCol` carries that column down between iterations.
+  const pickCol = () => 3 + Math.floor(rand() * (width - 8));
+  let springCol = -100; // spring column resting on the current `upper` floor (none yet)
   for (let i = 0; i < tiers - 1; i++) {
     const upper = floorRow[i];
     const lower = floorRow[i + 1];
+    // a 2-wide hole starting at c must not overlap the spring tile on this floor
+    const clearsSpring = (c: number) => c !== springCol && c + 1 !== springCol;
+
     // down hole in the upper floor (drop to the lower floor)
-    const cDown = 3 + Math.floor(rand() * (width - 8));
+    let cDown = pickCol();
+    for (let g = 0; g < 24 && !clearsSpring(cDown); g++) cDown = pickCol();
     punchHole(upper, cDown, 2);
     arrows.push({ x: cDown + 1, y: upper - 1.2, dir: 'down' });
+
     // up spring on the lower floor + hole above it in the upper floor
-    let cUp = 3 + Math.floor(rand() * (width - 8));
-    if (Math.abs(cUp - cDown) < 3) cUp = (cUp + 5) % (width - 6) + 3;
+    let cUp = pickCol();
+    for (let g = 0; g < 24 && (Math.abs(cUp - cDown) < 3 || !clearsSpring(cUp)); g++) cUp = pickCol();
     punchHole(upper, cUp, 2);
     springs.push({ c: cUp, row: lower });
     springSet.add(lower * width + cUp);
     arrows.push({ x: cUp + 0.5, y: lower - 1.4, dir: 'up' });
+
+    springCol = cUp; // this spring rests on `lower` = next iteration's `upper` floor
   }
 
   // per-floor content: rings + spike obstacles
@@ -152,8 +166,13 @@ function buildLevel(n: number): LevelData {
       rings.push({ x: rc + 0.5, y: fr - (rand() < 0.5 ? 0.7 : 1.3), r: 0.46 });
     }
     if (spikeChance > 0 && rand() < spikeChance) {
-      const sc = 3 + Math.floor(rand() * (width - 6));
-      if (wall[idx(fr, sc)] === 1) spikes.push({ c: sc, row: fr - 1 });
+      // a spike must sit on a solid tile that isn't already occupied by a spring,
+      // otherwise the two render on the same tile
+      let sc = 3 + Math.floor(rand() * (width - 6));
+      for (let g = 0; g < 16 && (wall[idx(fr, sc)] === 0 || springSet.has(idx(fr, sc))); g++) {
+        sc = 3 + Math.floor(rand() * (width - 6));
+      }
+      if (wall[idx(fr, sc)] === 1 && !springSet.has(idx(fr, sc))) spikes.push({ c: sc, row: fr - 1 });
     }
   }
   // guarantee at least 3 rings

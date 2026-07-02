@@ -401,8 +401,8 @@ export class TetrisGame {
   }
 
   private drawGhostCell(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
-    ctx.strokeStyle = 'rgba(47,59,38,0.45)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(47,59,38,0.18)';
+    ctx.lineWidth = 1.5;
     ctx.strokeRect(x * size + 2, y * size + 2, size - 4, size - 4);
   }
 }
@@ -446,16 +446,13 @@ export function mountTetris(root: HTMLElement, onBack: () => void) {
             <button class="dpad-btn dpad-right" id="btn-right"><i data-lucide="chevron-right"></i></button>
             <button class="dpad-btn dpad-down" id="btn-down"><i data-lucide="chevron-down"></i></button>
           </div>
-          <div class="rotate-col">
-            <button class="rotate-btn pause-btn" id="btn-pause">
-              <i data-lucide="pause"></i>
-              <span>ПАУЗА</span>
-            </button>
-            <button class="rotate-btn" id="btn-rotate">
-              <i data-lucide="rotate-cw"></i>
-              <span>ОБЕРТ</span>
-            </button>
-          </div>
+          <button class="pause-btn" id="btn-pause">
+            <i data-lucide="pause"></i>
+          </button>
+          <button class="rotate-btn" id="btn-rotate">
+            <i data-lucide="rotate-cw"></i>
+            <span>ОБЕРТ</span>
+          </button>
         </div>
       </div>
     </div>
@@ -487,7 +484,7 @@ export function mountTetris(root: HTMLElement, onBack: () => void) {
     recordAttempt('tetris');
     game.start();
     const pauseBtn = root.querySelector('#btn-pause')!;
-    pauseBtn.innerHTML = '<i data-lucide="pause"></i><span>ПАУЗА</span>';
+    pauseBtn.innerHTML = '<i data-lucide="pause"></i>';
     refreshIcons();
   }
 
@@ -517,8 +514,8 @@ export function mountTetris(root: HTMLElement, onBack: () => void) {
   bind('#btn-pause', () => {
     game.togglePause();
     pauseBtn.innerHTML = game.isPaused
-      ? '<i data-lucide="play"></i><span>ГРАТИ</span>'
-      : '<i data-lucide="pause"></i><span>ПАУЗА</span>';
+      ? '<i data-lucide="play"></i>'
+      : '<i data-lucide="pause"></i>';
     refreshIcons();
   });
 

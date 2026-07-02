@@ -28,6 +28,8 @@ import {
   Gem,
   Layers,
   HelpCircle,
+  Pause,
+  Play,
 } from 'lucide';
 
 const USED_ICONS = {
@@ -59,6 +61,8 @@ const USED_ICONS = {
   Gem,
   Layers,
   HelpCircle,
+  Pause,
+  Play,
 };
 
 export function refreshIcons() {
